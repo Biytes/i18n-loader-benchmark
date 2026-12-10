@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:f
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { splitLocale } from './tools/splitter';
-import { buildManifest, buildPrefixMap } from './tools/manifest';
+import { buildLivePrefixes, buildManifest, buildPrefixMap } from './tools/manifest';
 import { writeJsonMinified, writeJsonPretty } from './tools/io';
 import type { ModulesMap, SplitResult } from './tools/splitter';
 
@@ -77,6 +77,7 @@ export function i18nBucketsPlugin(opts: I18nBucketsPluginOptions): PluginShape {
         1
       );
       writeJsonMinified(join(outDir, '_prefixMap.json'), buildPrefixMap(results[first].owner));
+      writeJsonMinified(join(outDir, '_livePrefixes.json'), buildLivePrefixes(results, map));
 
       console.log(`[i18n-buckets] ✓ ${locales.length} 语种 × ${Object.keys(map.modules).length + 1} 桶 → ${outDir}`);
     },

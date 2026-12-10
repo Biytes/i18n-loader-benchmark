@@ -1,6 +1,6 @@
 {
   "name": "@demo/i18n-loader",
-  "version": "4.0.1",
+  "version": "4.1.0-TASK-101.beta.5",
   "description": "浏览器端国际化词条加载器：缓存优先（IndexedDB / localStorage）、本地回退词条兜底、按版本增量拉取并在页面可见时自动刷新；支持按模块拆分加载，提供 Vue 适配、Vite 切桶插件与构建期工具",
   "author": "Benchmark Author <dev@example.com>",
   "main": "dist/index.cjs",

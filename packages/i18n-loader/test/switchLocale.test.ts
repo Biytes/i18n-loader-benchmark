@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { switchLocaleWhenReady } from '../src/i18nLoader';
-import { createThirdLocaleLoader } from '../src/thirdLocale';
+import { createLocalePackCache, createThirdLocaleLoader } from '../src/thirdLocale';
 
 /**
  * 这两个零件是「宿主自己编排、包只守一段」的形态：
@@ -81,5 +81,74 @@ describe('createThirdLocaleLoader（策略可换的零件）', () => {
     const load = createThirdLocaleLoader({ loaders: {}, merge: () => {} });
     await expect(load('xx')).resolves.toBeUndefined();
     await expect(load('')).resolves.toBeUndefined();
+  });
+});
+
+describe('createLocalePackCache（泛型单缓存 + 并发去重）', () => {
+  it('命中返回同一对象，并发调用只触发一次 loader，支持 default 解包与裸对象', async () => {
+    const zhPack = { name: 'zh-cn' };
+    const jaPack = { name: 'ja' };
+    const loadZh = vi.fn(async () => ({ default: zhPack }));
+    const loadJa = vi.fn(async () => jaPack);
+
+    const cache = createLocalePackCache<{ name: string }>({ zh_CN: loadZh, ja: loadJa });
+    expect(cache.getCached('zh_CN')).toBeUndefined();
+
+    const [p1, p2, p3] = await Promise.all([
+      cache.preload('zh_CN'),
+      cache.preload('zh_CN'),
+      cache.preload('ja'),
+    ]);
+    expect(p1).toBe(zhPack);
+    expect(p2).toBe(zhPack);
+    expect(p3).toBe(jaPack);
+    expect(cache.getCached('zh_CN')).toBe(zhPack);
+    expect(loadZh).toHaveBeenCalledTimes(1);
+    expect(loadJa).toHaveBeenCalledTimes(1);
+  });
+
+  it('失败 fail-open 返回 undefined 且不污染缓存，下次可重试', async () => {
+    let shouldFail = true;
+    const okPack = { name: 'ar' };
+    const loader = vi.fn(async () => {
+      if (shouldFail) throw new Error('chunk error');
+      return { default: okPack };
+    });
+    const onError = vi.fn();
+    const cache = createLocalePackCache<{ name: string }>({ ar: loader }, onError);
+
+    expect(await cache.preload('ar')).toBeUndefined();
+    expect(cache.getCached('ar')).toBeUndefined();
+    expect(onError).toHaveBeenCalledTimes(1);
+
+    shouldFail = false;
+    expect(await cache.preload('ar')).toBe(okPack);
+    expect(cache.getCached('ar')).toBe(okPack);
+    expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('preload 同步触发底层 loader（不额外延迟微任务），且同步抛错后允许重试不锁死 inFlight', async () => {
+    let resolvePack!: (v: { default: { name: string } }) => void;
+    const loader = vi.fn(() => new Promise<{ default: { name: string } }>((r) => { resolvePack = r; }));
+    let shouldThrowSync = true;
+    const syncThrowLoader = vi.fn(() => {
+      if (shouldThrowSync) throw new Error('sync boom');
+      return Promise.resolve({ default: { name: 'recovered' } });
+    });
+    const cache = createLocalePackCache<{ name: string }>({ zh_CN: loader, bad: syncThrowLoader });
+
+    const p1 = cache.preload('zh_CN');
+    const p2 = cache.preload('zh_CN');
+    // loader 必须已同步执行，resolvePack 立即就绪
+    expect(loader).toHaveBeenCalledTimes(1);
+    resolvePack({ default: { name: 'zh-cn' } });
+    expect(await Promise.all([p1, p2])).toEqual([{ name: 'zh-cn' }, { name: 'zh-cn' }]);
+
+    // 同步抛错：首调 fail-open 返回 undefined，且不把死 Promise 锁进 inFlight，二次调用可成功重试
+    expect(await cache.preload('bad')).toBeUndefined();
+    shouldThrowSync = false;
+    expect(await cache.preload('bad')).toEqual({ name: 'recovered' });
+    expect(syncThrowLoader).toHaveBeenCalledTimes(2);
+    expect(cache.getCached('bad')).toEqual({ name: 'recovered' });
   });
 });
