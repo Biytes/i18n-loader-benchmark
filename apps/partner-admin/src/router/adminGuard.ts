@@ -1,7 +1,12 @@
+export interface AdminGuardDeps {
+  ensureForPath: (path: string, lang: string) => Promise<void>;
+  getRenderedLocale: () => string;
+}
+
 export async function runAdminRouteGuard(
   path: string,
-  loadLang: (path: string) => Promise<void>
+  deps: AdminGuardDeps
 ): Promise<boolean> {
-  await loadLang(path);
+  await deps.ensureForPath(path, deps.getRenderedLocale());
   return true;
 }

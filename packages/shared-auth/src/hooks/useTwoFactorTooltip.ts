@@ -10,5 +10,9 @@ export function createTwoFactorTooltip(deps: TooltipDeps) {
     return RTL_LANGUAGE_LIST.has(deps.getStoreLang()) ? "bottom-end" : "bottom-start";
   }
 
-  return { getPlacement };
+  function getOffsetPx(): number {
+    return getPlacement() === "bottom-end" ? -8 : 8;
+  }
+
+  return { getPlacement, getOffsetPx };
 }
