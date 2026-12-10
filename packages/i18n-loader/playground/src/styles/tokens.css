@@ -1,0 +1,112 @@
+/**
+ * 设计 token 单一来源。
+ *
+ * 主题：跟随系统 + 可手动覆盖。三张架构图（docs/arch/*）本身就是跟随系统的，
+ * playground 若强制暗色，用户系统为亮色时 iframe 会白底撞暗框 —— 所以两边统一策略。
+ *   :root                    亮色基线
+ *   @media dark + :not(light) 系统暗色时切暗（手动选亮则不切）
+ *   [data-theme=dark]        手动选暗，任何系统设置下都生效
+ *
+ * 颜色一律语义命名（ok/warn/danger/info/bucket），不要在组件里写 #xxxxxx。
+ * 每个语义色配一个 -bg（低饱和底色）—— 分层优先用背景色，不要处处描边。
+ */
+:root {
+  color-scheme: light;
+
+  --ink: #0f1219;
+  --dim: #6b7280;
+  --mute: #99a1ad;          /* 比 dim 更弱，用于单位、附注 */
+  --line: #e4e7ec;
+  --soft: #f3f5f8;          /* 分层背景：卡片内的次级区块 */
+  --bg: #f8f9fb;
+  --panel: #fff;
+
+  --blue: #3b5bdb;   --blue-bg: #e8edfb;
+  --green: #0f9d63;  --green-bg: #e3f6ee;
+  --red: #d93a3a;    --red-bg: #fdeaea;
+  --amber: #c77b09;  --amber-bg: #fdf1dc;
+  --violet: #6741d9; --violet-bg: #eee9fc;
+  --grey: #adb5bd;
+
+  /* 语义别名 —— 组件只用这一层，换色只改上面 */
+  --ok: var(--green);      --ok-bg: var(--green-bg);
+  --warn: var(--amber);    --warn-bg: var(--amber-bg);
+  --danger: var(--red);    --danger-bg: var(--red-bg);
+  --info: var(--blue);     --info-bg: var(--blue-bg);
+  --bucket: var(--violet); --bucket-bg: var(--violet-bg);
+
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+
+  /* 字号 8 级 + 2 级等宽（原有，勿散布裸 px） */
+  --fs-xs: 11px;    --fs-sm: 12.5px;  --fs-base: 14px;  --fs-md: 16px;
+  --fs-lg: 20px;    --fs-xl: 26px;    --fs-2xl: 34px;   --fs-hero: 52px;
+  --fs-mx: 10.5px;  --fs-ms: 11.5px;
+
+  /* 语义字号 —— 原来标题只敢用 20px，导致标题/正文/说明全挤在 20/14/12.5。
+     结论数字必须压得住场，所以单列一档。 */
+  --fs-kpi: 40px;   /* 结论数字：省了多少、放大几倍 */
+  --fs-h1: 28px;    /* 页面主标题 */
+  --fs-h2: 19px;    /* 区块标题 */
+  --fs-h3: 15px;    /* 小节标题 */
+
+  --r-sm: 6px;  --r-md: 10px;  --r-lg: 14px;  --r-full: 999px;
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 18px;  --sp-5: 28px;  --sp-6: 44px;
+
+  /* 内容宽度：原来 1440 全铺满，短句子横跨 1180px，视线横扫很累 */
+  --h-topnav: 58px;      /* 顶栏高度：各处 calc(100vh - X) 一律引用它，别再写死数字 */
+
+  --w-content: 1120px;   /* 文档型内容（判例、规则） */
+  --w-wide: 1560px;      /* 架构图：图本身就宽，给足 */
+  --w-board: 1440px;     /* 观测工作台：左栏 420 + 右栏 ~1020，再宽卡片就撑不满内容了 */
+
+  --sh-card: 0 1px 2px rgba(20, 30, 60, .04), 0 8px 24px rgba(20, 30, 60, .05);
+  --sh-pop: 0 12px 32px rgba(20, 30, 60, .16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #dfe5ee;
+    --dim: #7c8698;
+    --mute: #5c6577;
+    --line: #232a37;
+    --soft: #171c27;
+    --bg: #0b0e14;
+    --panel: #12161f;
+
+    --blue: #5b8cff;   --blue-bg: #16233f;
+    --green: #3dd68c;  --green-bg: #0f2c22;
+    --red: #ff6b6b;    --red-bg: #331a1c;
+    --amber: #e8b04b;  --amber-bg: #2e2415;
+    --violet: #a78bfa; --violet-bg: #241f3d;
+    --grey: #4a5468;
+
+    --sh-card: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .28);
+    --sh-pop: 0 14px 36px rgba(0, 0, 0, .5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #dfe5ee;
+  --dim: #7c8698;
+  --mute: #5c6577;
+  --line: #232a37;
+  --soft: #171c27;
+  --bg: #0b0e14;
+  --panel: #12161f;
+
+  --blue: #5b8cff;   --blue-bg: #16233f;
+  --green: #3dd68c;  --green-bg: #0f2c22;
+  --red: #ff6b6b;    --red-bg: #331a1c;
+  --amber: #e8b04b;  --amber-bg: #2e2415;
+  --violet: #a78bfa; --violet-bg: #241f3d;
+  --grey: #4a5468;
+
+  --sh-card: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .28);
+  --sh-pop: 0 14px 36px rgba(0, 0, 0, .5);
+}
+
+/* .t-dark 保留：老代码里 App.vue 挂过它，暂不删以免漏改的地方失色 */
+.t-dark { color-scheme: dark }

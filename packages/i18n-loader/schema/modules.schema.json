@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://demo/i18n-loader/modules.schema.json",
+  "title": "i18n 模块声明表",
+  "description": "定义一个 app 的 i18n 词条如何切分成可按需加载的模块。改这个文件是唯一需要人工裁决的地方。",
+  "type": "object",
+  "required": ["app", "coreModule", "modules", "emitLocales"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": {
+      "description": "下划线前缀 = 给人读的注释字段（_doc 等），工具一律忽略"
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "type": "integer",
+      "description": "声明表格式版本。目前无人读取，保留不动"
+    },
+    "app": { "type": "string", "minLength": 1 },
+    "platformProject": {
+      "type": "string",
+      "minLength": 1,
+      "description": "国际化平台侧的 project 名（如 au-prod-cp）。P2 平台按模块下发时，这张表原样上传即契约，平台靠它定位词条表"
+    },
+    "note": {
+      "type": "string",
+      "description": "这张表本身的说明"
+    },
+    "coreModule": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9]*$",
+      "description": "常驻桶的名字。所有没被认领的 key 都落到这里，它永远随首屏加载"
+    },
+    "emitLocales": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "groups": {
+      "type": "array",
+      "description": "本 app 认可的平台分组白名单，供 lint 检查 module.groups 是否笔误",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "crossModuleKeys": {
+      "type": "array",
+      "description": "强制落 core 的 key。用于首屏就要渲染、但前缀属于某个懒加载模块的情形（例：菜单里的钱包入口）",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "warnCoreGzKB": { "type": "number", "exclusiveMinimum": 0 },
+        "warnModuleGzKB": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "modules": {
+      "type": "object",
+      "description": "模块名会变成磁盘目录名和 URL 路径段，所以这里必须严格。置空 {} = 全部 key 落 core，产出的 core 即全量词条，等价于未启用按需加载且宿主代码无需改动 —— 这是整套方案的总开关与一键回滚点",
+      "propertyNames": { "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prefixes": {
+            "type": "array",
+            "description": "项目内前缀，优先级高于 groups。前缀来自平台后台、是脏数据（真实存在带空格的 'copy Trading'），所以这里只禁掉真正会让匹配器失效的形态，不做「干净标识符」约束",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "not": { "pattern": "^\\.|\\.$|\\.\\." }
+            }
+          },
+          "groups": {
+            "type": "array",
+            "description": "平台分组，粗归属兜底。不 enum —— 取值按 app 而异，写死会绑架其他 app",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "routes": {
+            "type": ["string", "null"],
+            "format": "regex",
+            "description": "路由匹配正则。可编译性由 lintModulesMap 校验，JSON Schema 做不到"
+          },
+          "note": {
+            "type": "string",
+            "description": "裁决记录：为什么这么切"
+          }
+        }
+      }
+    }
+  }
+}

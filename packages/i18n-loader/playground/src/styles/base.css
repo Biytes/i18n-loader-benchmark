@@ -1,0 +1,32 @@
+* { box-sizing: border-box; margin: 0 }
+/* scrollbar-gutter: 切 tab / iframe 加载时滚动条出现消失会让视口宽度跳变，
+   整页看着"缩一下"。锁住槽位就不抖了。 */
+html { scroll-behavior: smooth; scrollbar-gutter: stable }
+/* 字号保持 16px：改小会让所有 font:inherit 的按钮跟着缩，与自带 font-size 的
+   元素混在一行时高度对不齐（sandbox 那排按钮就是这么坏的）。 */
+body { font: 16px/1.7 var(--sans); color: var(--ink); background: var(--bg) }
+a { color: inherit }
+button { font: inherit }
+
+/* ── 顶栏 ───────────────────────────────────────────────── */
+.topnav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px;
+  padding: 0 20px; height: var(--h-topnav); background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px); border-bottom: 1px solid var(--line) }
+.topnav .brand { font: 700 var(--fs-md)/1 var(--sans); letter-spacing: -.3px; margin-right: 20px }
+.topnav .brand i { color: var(--info); font-style: normal }
+.topnav a { color: var(--dim); text-decoration: none; font-size: var(--fs-base);
+  padding: 7px 13px; border-radius: var(--r-sm); transition: .14s }
+.topnav a:hover { color: var(--ink); background: var(--soft) }
+/* 选中态用底色而不是一条下划线 —— 下划线在 58px 高的栏里几乎看不见 */
+.topnav a.on { color: var(--ink); background: var(--soft); font-weight: 600 }
+.topnav .sp { margin-left: auto }
+.topnav .icon { display: grid; place-items: center; width: 32px; height: 32px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--dim);
+  border-radius: var(--r-sm); font-size: 14px }
+.topnav .icon:hover { color: var(--ink); border-color: var(--dim) }
+
+.mono { font-family: var(--mono) }
+
+/* ⚠️ 不要往这里加 .card / .note / .h2 这类通用类名 —— base.css 是全局非 scoped，
+   各页面早就在用同名类（.note 一处就被引用 12 次），加进来就是污染。
+   页面自己的样式写在各自 <style scoped> 里；真要共用就抽组件，不是抽类名。 */

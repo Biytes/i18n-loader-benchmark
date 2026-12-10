@@ -1,0 +1,8 @@
+{
+  "name": "i18n-loader-playground",
+  "private": true,
+  "description": "验证床专用依赖，与 @demo/i18n-loader 发布产物完全隔离",
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.4"
+  }
+}

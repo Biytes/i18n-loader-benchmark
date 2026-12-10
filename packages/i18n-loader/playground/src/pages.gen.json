@@ -1,0 +1,379 @@
+{
+ "/": {
+  "title": "首页",
+  "icon": "🏠",
+  "sections": [
+   {
+    "type": "menu",
+    "keys": [
+     "common.sw.menu.copyTrading.copier.desc",
+     "common.sw.menu.copyTrading.copier.title",
+     "common.sw.menu.copyTrading.discover.title",
+     "common.sw.menu.copyTrading.group.copy",
+     "common.sw.menu.copyTrading.signalProvider.desc",
+     "common.sw.menu.copyTrading.signalProvider.title",
+     "common.sw.menu.funds.asic.withdrawal.desc",
+     "common.sw.menu.funds.deposit.title"
+    ]
+   },
+   {
+    "type": "banner",
+    "keys": [
+     "common.sw.home.appDownload.asic.title",
+     "common.sw.home.appDownload.fac.title"
+    ]
+   }
+  ]
+ },
+ "/wallet": {
+  "title": "我的钱包",
+  "icon": "💰",
+  "sections": [
+   {
+    "type": "balance",
+    "keys": [
+     "wallet.home.Action",
+     "wallet.home.AsseCoinSettings"
+    ]
+   },
+   {
+    "type": "buttons",
+    "keys": [
+     "deposit.default.changeAmount",
+     "withdraw.ABA_SortCodeABA",
+     "transferFunds.accountBalance"
+    ]
+   },
+   {
+    "type": "table",
+    "keys": [
+     "wallet.history.action",
+     "wallet.history.allCoins",
+     "wallet.history.amount",
+     "wallet.history.balance",
+     "wallet.history.cardReward.details",
+     "wallet.history.claimRebates.details",
+     "wallet.history.coin",
+     "wallet.history.convert"
+    ]
+   },
+   {
+    "type": "notice",
+    "keys": [
+     "kyc.abnormalScenario.standardKycCompleted",
+     "coupon.button.redeem",
+     "loyaltyProgram.common.activate"
+    ]
+   }
+  ],
+  "tabs": [
+   {
+    "id": "earn",
+    "label": "理财",
+    "module": "walletEarn",
+    "keys": [
+     "wallet.earn.account",
+     "wallet.earn.account.text",
+     "wallet.earn.amount",
+     "wallet.earn.analysis",
+     "wallet.earn.analysis.1m",
+     "wallet.earn.analysis.30dYield",
+     "wallet.earn.analysis.3m",
+     "wallet.earn.analysis.6m"
+    ]
+   },
+   {
+    "id": "card",
+    "label": "卡片",
+    "module": "walletCard",
+    "keys": [
+     "card.apply.address.alphabet.number.placeholder",
+     "card.apply.address.city.placeholder",
+     "card.apply.address.country.placeholder",
+     "card.apply.address.label",
+     "card.apply.agree.check.link",
+     "card.apply.agreement.error.msg",
+     "card.apply.agreement.title",
+     "card.apply.annually.limit"
+    ]
+   }
+  ]
+ },
+ "/deposit": {
+  "title": "充值",
+  "icon": "💳",
+  "sections": [
+   {
+    "type": "cards",
+    "keys": [
+     "deposit.bankWireAu.form.bankDetails",
+     "deposit.bankWireAu.form.payIdName",
+     "deposit.bankWireAu.form.payIdOrABNNum",
+     "deposit.bankWireAu.form.refTip",
+     "deposit.bankWireAu.header",
+     "deposit.cc.field.bankCode"
+    ]
+   },
+   {
+    "type": "form",
+    "keys": [
+     "deposit.default.advanceKYCRequired",
+     "deposit.default.amountChangeFailed",
+     "deposit.default.amountChangeSuccess",
+     "deposit.default.bankInfoEmail",
+     "deposit.default.businessDays",
+     "deposit.default.changeAmount",
+     "deposit.default.channels.EUBankTransfer",
+     "deposit.default.channels.appleGooglePay"
+    ]
+   }
+  ]
+ },
+ "/kyc": {
+  "title": "身份认证",
+  "icon": "🪪",
+  "sections": [
+   {
+    "type": "steps",
+    "keys": [
+     "kyc.accountOpening.Confirmation",
+     "kyc.accountOpening.Hint",
+     "kyc.accountOpening.accountPlatform",
+     "kyc.accountOpening.copyTradeEarn",
+     "kyc.accountOpening.createLiveAccount"
+    ]
+   },
+   {
+    "type": "form",
+    "keys": [
+     "kyc.accountOpening.equityAmount",
+     "kyc.accountOpening.plus400Assets",
+     "kyc.accountOpening.tradingAccount",
+     "kyc.accountOpening.tradingAccountReady",
+     "kyc.accountOpening.tradingAccountSetupReview",
+     "common.button.add",
+     "common.button.addItem",
+     "common.button.addSingleItem"
+    ]
+   }
+  ]
+ },
+ "/copyTrading": {
+  "title": "跟单交易",
+  "icon": "📈",
+  "sections": [
+   {
+    "type": "cards",
+    "keys": [
+     "copyTrading.30DReturn",
+     "copyTrading.3M Return",
+     "copyTrading.AccessMode",
+     "copyTrading.AccessModePrivate",
+     "copyTrading.AccessModePublic",
+     "copyTrading.AccountNo",
+     "copyTrading.ActivateOffer",
+     "copyTrading.Activated",
+     "copyTrading.ActivatedOffer",
+     "copyTrading.AgentLink"
+    ]
+   }
+  ]
+ },
+ "/propTrade": {
+  "title": "自营交易",
+  "icon": "🏆",
+  "sections": [
+   {
+    "type": "tiers",
+    "keys": [
+     "hmcTraderPortal.Bronze",
+     "hmcTraderPortal.BronzeAmount",
+     "hmcTraderPortal.BronzeAmountAsic",
+     "hmcTraderPortal.BronzeArr.0",
+     "hmcTraderPortal.BronzeArr.1",
+     "hmcTraderPortal.BronzeArrAsic.2"
+    ],
+    "arrayKeys": [
+     "hmcTraderPortal.BronzeArr"
+    ]
+   },
+   {
+    "type": "cards",
+    "keys": [
+     "propTrade.accountStageContext.allStages",
+     "propTrade.accountStageContext.challenge",
+     "propTrade.accountStageContext.challengePlus",
+     "propTrade.accountStageContext.evaluation",
+     "propTrade.accountStageContext.evaluationPlus",
+     "propTrade.accountStageContext.liveTrading"
+    ]
+   }
+  ]
+ },
+ "/withdraw": {
+  "title": "提现",
+  "icon": "💸",
+  "sections": [
+   {
+    "type": "form",
+    "keys": [
+     "withdraw.ABA_SortCodeABA",
+     "withdraw.AccountDetails",
+     "withdraw.AccountHoldersAddress",
+     "withdraw.AccountNumberIBAN",
+     "withdraw.AccountType",
+     "withdraw.AustralianBankName",
+     "withdraw.BSB"
+    ]
+   },
+   {
+    "type": "notice",
+    "keys": [
+     "withdraw.otherMethod.withdrawalMethod",
+     "withdraw.status.withdrawalAccepted",
+     "common.button.confirm"
+    ]
+   }
+  ]
+ },
+ "/transfer": {
+  "title": "转账",
+  "icon": "🔁",
+  "sections": [
+   {
+    "type": "form",
+    "keys": [
+     "transferFunds.accountBalance",
+     "transferFunds.accountBalanceDesc",
+     "transferFunds.applyTransfer.error410",
+     "transferFunds.applyTransfer.error550",
+     "transferFunds.applyTransfer.error551",
+     "transferFunds.applyTransfer.error552"
+    ]
+   },
+   {
+    "type": "table",
+    "keys": [
+     "transcationHistory.deposit",
+     "transcationHistory.loadMore",
+     "transcationHistory.noData",
+     "transcationHistory.noMore",
+     "transcationHistory.order",
+     "transcationHistory.withdraw"
+    ]
+   }
+  ]
+ },
+ "/payment": {
+  "title": "账单",
+  "icon": "🧾",
+  "sections": [
+   {
+    "type": "table",
+    "keys": [
+     "payment.arrivedPoints",
+     "payment.cardEnding",
+     "payment.category",
+     "payment.ccWithdraw.cardBalance",
+     "payment.ccWithdraw.collapse",
+     "payment.ccWithdraw.dialog.chooseMySelf",
+     "payment.ccWithdraw.dialog.description2",
+     "payment.ccWithdraw.dialog.selectForMe"
+    ]
+   },
+   {
+    "type": "notice",
+    "keys": [
+     "refund.category",
+     "refund.checkInfo"
+    ]
+   }
+  ]
+ },
+ "/promotion": {
+  "title": "活动中心",
+  "icon": "🎁",
+  "sections": [
+   {
+    "type": "banner",
+    "keys": [
+     "promotion.atom.bonusHistory.bonusStatus",
+     "promotion.atom.cashBonus"
+    ]
+   },
+   {
+    "type": "cards",
+    "keys": [
+     "promotion.atom.coupon.cash",
+     "promotion.atom.coupon.credit",
+     "promotion.atom.coupon.issueDate",
+     "promotion.atom.coupon.name",
+     "promotion.atom.coupon.title",
+     "promotion.atom.coupon.value",
+     "promotion.atom.ranking.accountNumber",
+     "promotion.atom.ranking.country"
+    ]
+   }
+  ],
+  "tabs": [
+   {
+    "id": "coupon",
+    "label": "优惠券",
+    "module": "coupon",
+    "keys": [
+     "coupon.button.activated",
+     "coupon.button.editCoupons",
+     "coupon.button.redeem",
+     "coupon.button.release",
+     "coupon.button.use",
+     "coupon.button.used",
+     "coupon.couponType.1",
+     "coupon.couponType.10"
+    ]
+   },
+   {
+    "id": "worldCup",
+    "label": "世界杯",
+    "module": "worldCup",
+    "keys": [
+     "worldCupUnited.20USDCoupon",
+     "worldCupUnited.20USDCouponAndJersey",
+     "worldCupUnited.afc",
+     "worldCupUnited.algeria",
+     "worldCupUnited.argentina",
+     "worldCupUnited.australia",
+     "worldCupUnited.austria",
+     "worldCupUnited.belgium"
+    ]
+   }
+  ]
+ },
+ "/loyalty": {
+  "title": "会员中心",
+  "icon": "⭐",
+  "sections": [
+   {
+    "type": "steps",
+    "keys": [
+     "loyaltyProgram.common.activate",
+     "loyaltyProgram.common.activateFail",
+     "loyaltyProgram.common.benefits",
+     "loyaltyProgram.common.bronze"
+    ]
+   },
+   {
+    "type": "cards",
+    "keys": [
+     "loyaltyProgram.common.cancel",
+     "loyaltyProgram.common.comingSoon",
+     "loyaltyProgram.common.confirm",
+     "loyaltyProgram.common.createLiveAcc",
+     "loyaltyProgram.common.depositNow",
+     "loyaltyProgram.common.earnNow",
+     "loyaltyProgram.common.fundNow",
+     "loyaltyProgram.common.gold"
+    ]
+   }
+  ]
+ }
+}

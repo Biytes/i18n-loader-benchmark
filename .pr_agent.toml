@@ -1,0 +1,12 @@
+[config]
+response_language = "zh-CN"
+
+[pr_reviewer]
+extra_instructions = """
+全部使用简体中文输出。
+重点识别：异步竞态条件、状态机锁死、缓存污染/互删、兜底分支遗漏与运行时模块误耦合。
+忽略代码风格与命名微调建议。
+"""
+
+[pr_code_suggestions]
+extra_instructions = "请用简体中文解释问题根因，并给出可直接使用的最小修复代码。"

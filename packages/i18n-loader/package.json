@@ -1,0 +1,89 @@
+{
+  "name": "@demo/i18n-loader",
+  "version": "4.0.1",
+  "description": "浏览器端国际化词条加载器：缓存优先（IndexedDB / localStorage）、本地回退词条兜底、按版本增量拉取并在页面可见时自动刷新；支持按模块拆分加载，提供 Vue 适配、Vite 切桶插件与构建期工具",
+  "author": "Benchmark Author <dev@example.com>",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "browser": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "unbuild --watch",
+    "build": "unbuild",
+    "test": "vitest run",
+    "playground": "vite playground --config playground/vite.config.mts",
+    "arch": "open docs/arch/architecture/index.html",
+    "arch:flow": "open docs/arch/loading-flow/index.html",
+    "arch:locale": "open docs/arch/locale-sources/index.html",
+    "arch:seq": "open docs/arch/loading-sequence/index.html",
+    "arch:seq:build": "node docs/arch/loading-sequence/build.mjs"
+  },
+  "keywords": [
+    "pnpm",
+    "monorepo",
+    "plugins"
+  ],
+  "type": "module",
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=12"
+  },
+  "exports": {
+    ".": {
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./tools": {
+      "require": "./dist/tools/index.cjs",
+      "import": "./dist/tools/index.mjs",
+      "types": "./dist/tools/index.d.ts"
+    },
+    "./schema": "./schema/modules.schema.json",
+    "./vite": {
+      "require": "./dist/vitePlugin.cjs",
+      "import": "./dist/vitePlugin.mjs",
+      "types": "./dist/vitePlugin.d.ts"
+    },
+    "./vue": {
+      "require": "./dist/vue.cjs",
+      "import": "./dist/vue.mjs",
+      "types": "./dist/vue.d.ts"
+    },
+    "./monitor": {
+      "require": "./dist/monitor.cjs",
+      "import": "./dist/monitor.mjs",
+      "types": "./dist/monitor.d.ts"
+    }
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "axios": "^1.0.0",
+    "vue": "^3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "@vue/reactivity": "^3.5.38",
+    "axios": "^1.11.0",
+    "vite": "^5.4.0",
+    "vitest": "^1.2.0",
+    "vue": "^3.5.38",
+    "vue-i18n": "^9.14.5"
+  },
+  "dependencies": {
+    "crypto-es": "^3.0.0",
+    "idb": "^8.0.3"
+  }
+}

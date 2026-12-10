@@ -1,0 +1,6 @@
+language: "zh-CN"
+reviews:
+  profile: "assertive"
+  high_level_summary: true
+  sequence_diagrams: true
+  collapse_walkthrough: false
