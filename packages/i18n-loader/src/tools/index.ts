@@ -11,8 +11,8 @@ export type { ModuleDef, ModulesMap, SplitResult, SplitOptions, HealthThresholds
 export { lintModulesMap, ModulesMapError } from './lint';
 export type { ModulesMapIssue, IssueCode, IssueSeverity } from './lint';
 
-export { buildManifest, buildPrefixMap } from './manifest';
-export type { ModuleManifestEntry, ModuleMeta, I18nManifest, BuildManifestInput, PrefixMapArtifact } from './manifest';
+export { buildLivePrefixes, buildManifest, buildPrefixMap } from './manifest';
+export type { ModuleManifestEntry, ModuleMeta, I18nManifest, BuildManifestInput, PrefixMapArtifact, LivePrefixesArtifact } from './manifest';
 
 export {
   compareBaselines,

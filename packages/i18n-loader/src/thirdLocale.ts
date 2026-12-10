@@ -46,3 +46,62 @@ export function createThirdLocaleLoader(
     return p;
   };
 }
+
+export interface LocalePackCache<T> {
+  /** 同步读取已缓存的语言包，未命中返回 undefined */
+  getCached(language: string): T | undefined;
+  /** 异步预加载并缓存语言包（幂等、并发去重、失败 fail-open 且允许下次重试） */
+  preload(language: string): Promise<T | undefined>;
+}
+
+/**
+ * 泛型三方语言包单缓存（如 Element Plus 语言包）：
+ * 供组件库 Provider（需同步读对象 + 异步预热）与 vue-i18n merge 共用同一份缓存与在途去重，
+ * 包本身零三方 UI 依赖，具体 dynamic import 映射表留宿主。
+ */
+export function createLocalePackCache<T>(
+  loaders: Record<string, () => Promise<{ default?: T } | T>>,
+  onError?: (language: string, err: unknown) => void
+): LocalePackCache<T> {
+  const loaded = new Map<string, T>();
+  const inFlight = new Map<string, Promise<T | undefined>>();
+
+  return {
+    getCached(language: string): T | undefined {
+      return loaded.get(language);
+    },
+    preload(language: string): Promise<T | undefined> {
+      if (!language) return Promise.resolve(undefined);
+
+      const cached = loaded.get(language);
+      if (cached !== undefined) return Promise.resolve(cached);
+
+      const existing = inFlight.get(language);
+      if (existing !== undefined) return existing;
+
+      const loader = loaders[language];
+      if (!loader) return Promise.resolve(undefined);
+
+      const promise = Promise.resolve()
+        .then(() => loader())
+        .then((mod) => {
+          const pack =
+            mod && typeof mod === 'object' && 'default' in mod
+              ? (mod as { default?: T }).default
+              : (mod as T | undefined);
+          if (pack !== undefined) loaded.set(language, pack);
+          return pack;
+        })
+        .catch((err) => {
+          onError?.(language, err);
+          return undefined;
+        })
+        .finally(() => {
+          inFlight.delete(language);
+        });
+
+      inFlight.set(language, promise);
+      return promise;
+    },
+  };
+}
