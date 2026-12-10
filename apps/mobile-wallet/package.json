@@ -1,0 +1,7 @@
+{
+  "name": "@demo/mobile-wallet",
+  "private": true,
+  "dependencies": {
+    "@demo/i18n-loader": "catalog:"
+  }
+}

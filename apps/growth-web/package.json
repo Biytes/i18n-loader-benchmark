@@ -1,0 +1,7 @@
+{
+  "name": "@demo/growth-web",
+  "private": true,
+  "dependencies": {
+    "@demo/i18n-loader": "catalog:"
+  }
+}

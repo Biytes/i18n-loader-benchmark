@@ -1,0 +1,8 @@
+{
+  "name": "@demo/partner-admin",
+  "private": true,
+  "dependencies": {
+    "@demo/i18n-loader": "catalog:",
+    "@demo/settlement-sdk": "catalog:"
+  }
+}
