@@ -6,11 +6,14 @@ export interface I18nRef {
 
 const RTL_LIST = new Set(["ar_AE", "ar_SA", "he_IL"]);
 
-export function isRtlLocale(lang: string): boolean {
-  return RTL_LIST.has(lang);
+export function isRtlLocale(renderedLocale: string): boolean {
+  return RTL_LIST.has(renderedLocale);
 }
 
-export function applyDocumentDirection(lang: string, doc: Document | undefined = globalThis.document) {
+export function applyDocumentDirection(
+  renderedLocale: string,
+  doc: Document | undefined = globalThis.document
+) {
   if (!doc?.documentElement) return;
-  doc.documentElement.dir = isRtlLocale(lang) ? "rtl" : "ltr";
+  doc.documentElement.dir = isRtlLocale(renderedLocale) ? "rtl" : "ltr";
 }
