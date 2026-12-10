@@ -124,12 +124,15 @@ async function runLoader(options: I18nLoaderOptions): Promise<LoaderResult> {
 
   // 缓存键：分模块时由 cacheKey 隔离，不传则退回 language（老行为）
   const ck = cacheKey || language;
+  // localStorage 缓存只有一个 key、按 lang 字段校验：多语种各自刷新（visibilitychange 分槽）时会互相删空。
+  // 有 cacheKey 时按它拆分 key；未传 cacheKey 的老接入方保持原 key
+  const lsKey = storageKey ?? (cacheKey ? `i18n-fallback:${cacheKey}` : undefined);
 
   // 1. 尝试从缓存读取多语言
   const cached = await getCache(ck, cacheType, {
     dbName,
     storeName,
-    storageKey,
+    storageKey: lsKey,
   });
   stopCacheMonitor();
 
@@ -196,7 +199,7 @@ async function runLoader(options: I18nLoaderOptions): Promise<LoaderResult> {
       setCache(ck, content, version, cacheType, {
         dbName,
         storeName,
-        storageKey,
+        storageKey: lsKey,
       });
     }
 

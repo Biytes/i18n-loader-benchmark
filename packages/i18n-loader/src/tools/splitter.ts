@@ -1,4 +1,7 @@
 import { lintModulesMap, ModulesMapError } from './lint';
+import { buildOwnerIndex, maxPrefixSegments } from '../prefixOwner';
+
+export { buildOwnerIndex, maxPrefixSegments };
 
 export interface ModuleDef {
   /**
@@ -47,17 +50,6 @@ export class SplitIntegrityError extends Error {
 }
 
 /**
- * 建前缀索引 prefix -> moduleId
- */
-export function buildOwnerIndex(map: ModulesMap): Map<string, string> {
-  const owner = new Map<string, string>();
-  for (const [mod, def] of Object.entries(map.modules)) {
-    for (const p of def.prefixes ?? []) owner.set(p, mod);
-  }
-  return owner;
-}
-
-/**
  * 建平台分组索引 group -> moduleId。
  * 与 buildOwnerIndex 同构，但服务的是「粗归属兜底」这条回退路径。
  */
@@ -67,15 +59,6 @@ export function buildGroupIndex(map: ModulesMap): Map<string, string> {
     for (const g of def.groups ?? []) byGroup.set(g, mod);
   }
   return byGroup;
-}
-
-/**
- * 声明表里最深前缀的段数。
- * 兜底为 1 不是防御性洁癖 —— `modules: {}` 是真实路径（沙盒在 suggestModules 之前就是空表），
- * 而 `Math.max(...[])` 返回 -Infinity，会让下面的循环一次都不进。
- */
-export function maxPrefixSegments(owner: Map<string, string>): number {
-  return Math.max(...[...owner.keys()].map((p) => p.split('.').length), 1);
 }
 
 /**

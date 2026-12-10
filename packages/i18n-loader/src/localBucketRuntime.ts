@@ -30,8 +30,17 @@ export interface LocalBucketRuntimeOptions {
   /** 声明表 modules.<app>.json。routes 正则是切语言预拉的关键来源 */
   declMap?: {
     coreModule?: string;
-    modules: Record<string, { routes?: string | null }>;
+    modules: Record<string, { routes?: string | null; prefixes?: string[] }>;
   };
+  /**
+   * 构建期产物 _livePrefixes.json（{ [module]: string[] }），由 i18nBucketsPlugin 自动生成。
+   * 供 isPathMerged() 按实际落地前缀判定业务桶是否已全量在表；未传时退回 declMap.modules[mod].prefixes。
+   */
+  livePrefixes?: Record<string, string[]>;
+  /**
+   * 读取指定语种当前已合并进 i18n 实例的词条表（供 isPathMerged() 查真值）。
+   */
+  getLocaleMessages?: (localeKey: string) => Record<string, unknown> | undefined;
   /**
    * 桶词条 merge 进 vue-i18n：mergeLocaleKey 是 locale key（en_US），词条是哪个语言的就进哪张表。
    * 可不传、建完 runtime 后用 bindMerge() 迟绑定（宿主常见循环依赖：i18n 实例要 missing，missing 要 runtime，
@@ -67,9 +76,14 @@ export interface LocalBucketRuntime {
   ensure(buckets: string[]): Promise<void>;
   /**
    * 路由守卫用：按声明表 routes 正则匹配 path 命中的桶并 await 就位，消除冷缓存首帧裸 key。
-   * fail-open：超时/失败照样 resolve（miss 自愈兜底）—— 断网不卡路由导航
+   * fail-open：超时/失败照样 resolve（miss 自愈兜底）—— 断网不卡路由导航；可选指定目标语种
    */
-  ensureForPath(path: string, timeoutMs?: number): Promise<void>;
+  ensureForPath(path: string, timeoutMs?: number, localeKey?: string): Promise<void>;
+  /**
+   * 判断 path 命中的业务桶词条是否已全量在当前语种（或指定 localeKey）词条表里：
+   * 命中时路由守卫可跳过本地桶 chunk 加载（热缓存 0 业务桶快路径）；无业务桶的路由恒返回 true。
+   */
+  isPathMerged(path: string, localeKey?: string): boolean;
   /**
    * 切语言预拉：**core + 当前路由命中桶**，按目标语言就位后再切 locale，消除裸 key 窗口。
    * 不含历史访问过的桶 —— 并发只与当前页面有关，不随访问深度增长。
@@ -85,7 +99,7 @@ const looksLikeKey = (k: string): boolean => k.includes('.') && !/[\s\p{Script=H
 
 export function createLocalBucketRuntime(opts: LocalBucketRuntimeOptions): LocalBucketRuntime {
   const {
-    files, prefixMap, declMap,
+    files, prefixMap, declMap, livePrefixes, getLocaleMessages,
     currentLocale,
     localeToFile = (l: string) => l,
     fallback = { file: 'en', localeKey: 'en_US' },
@@ -183,13 +197,34 @@ export function createLocalBucketRuntime(opts: LocalBucketRuntimeOptions): Local
       }
     },
     ensure: (buckets) => ensureFor(buckets, currentLocale()),
-    ensureForPath(path, timeoutMs = 800) {
+    ensureForPath(path, timeoutMs = 800, localeKey) {
       const buckets = routeBuckets.filter(([, re]) => re.test(path)).map(([mod]) => mod);
       if (buckets.length === 0) return Promise.resolve();
       return Promise.race([
-        ensureFor(buckets, currentLocale()),
+        ensureFor(buckets, localeKey ?? currentLocale()),
         new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
-      ]).catch(() => {});
+      ]).catch(() => {
+        // fail-open：不阻塞导航
+      });
+    },
+    isPathMerged(path, localeKey) {
+      const buckets = routeBuckets.filter(([, re]) => re.test(path)).map(([mod]) => mod);
+      if (buckets.length === 0) return true;
+      const prefixes = buckets.flatMap((mod) =>
+        livePrefixes ? (livePrefixes[mod] ?? []) : (declMap?.modules?.[mod]?.prefixes ?? [])
+      );
+      if (prefixes.length === 0) return false;
+      const targetLocale = localeKey ?? currentLocale();
+      // 目标语言表与兜底语言表都要齐：小语种缺翻译的 key 靠兜底表渲染，
+      // 只看目标表会在快照命中时跳过兜底桶，缺翻译的 key 首帧直出裸 key
+      const tables = [targetLocale];
+      if (fallback && fallback.localeKey !== targetLocale) tables.push(fallback.localeKey);
+      return tables.every((locale) => {
+        const messages = getLocaleMessages?.(locale);
+        if (!messages) return false;
+        const keys = Object.keys(messages);
+        return prefixes.every((p) => keys.some((k) => k === p || k.startsWith(`${p}.`)));
+      });
     },
     preloadLocale(targetLocaleKey) {
       // 只拉「此刻正在渲染」的桶 —— core + 当前路由命中桶。

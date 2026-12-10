@@ -1,4 +1,4 @@
-import { maxPrefixSegments } from './splitter';
+import { buildOwnerIndex, maxPrefixSegments } from './splitter';
 import type { ModulesMap, SplitResult } from './splitter';
 
 export interface ModuleManifestEntry {
@@ -27,6 +27,47 @@ export interface PrefixMapArtifact {
   maxSeg: number;
   /** prefix -> moduleId */
   map: Record<string, string>;
+}
+
+export type LivePrefixesArtifact = Record<string, string[]>;
+
+/**
+ * 统计每个业务桶在全语种切分结果里「实际有词条落地」的声明前缀（{ [module]: string[] }）。
+ *
+ * 背景：声明表常为未来的 scoped key 预声明前缀，但现网词条尚未落地；运行时拿声明表全量
+ * prefixes 判「业务桶是否已全部 merge」会恒为 false。由切分结果在内存直接派生，与切桶
+ * 共用同一套最长匹配规则且零额外磁盘 IO。
+ */
+export function buildLivePrefixes(
+  results: Record<string, SplitResult>,
+  map: ModulesMap
+): LivePrefixesArtifact {
+  const owner = buildOwnerIndex(map);
+  const maxSeg = maxPrefixSegments(owner);
+  const cross = new Set(map.crossModuleKeys ?? []);
+
+  const live: LivePrefixesArtifact = {};
+  for (const mod of Object.keys(map.modules)) {
+    const found = new Set<string>();
+    for (const result of Object.values(results)) {
+      const bucket = result.buckets[mod];
+      if (!bucket) continue;
+      for (const key of Object.keys(bucket)) {
+        if (cross.has(key)) continue;
+        const seg = key.split('.');
+        for (let i = Math.min(seg.length, maxSeg); i > 0; i--) {
+          const prefix = seg.slice(0, i).join('.');
+          if (owner.get(prefix) === mod) {
+            found.add(prefix);
+            break;
+          }
+          if (owner.has(prefix)) break;
+        }
+      }
+    }
+    live[mod] = [...found].sort();
+  }
+  return live;
 }
 
 /**
